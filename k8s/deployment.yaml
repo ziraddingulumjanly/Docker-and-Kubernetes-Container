@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: diabetes-ml
+  labels:
+    app: diabetes-ml
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: diabetes-ml
+  template:
+    metadata:
+      labels:
+        app: diabetes-ml
+    spec:
+      containers:
+        - name: api
+          # Replace with your pushed image (or use kubectl set image in CI)
+          image: DOCKERHUB_USERNAME/diabetes-ml:latest
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
